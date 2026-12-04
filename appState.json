@@ -1,43 +1,22 @@
 {
   "SchedulesHash": [
     {
-      "Date": "2026-12-02T00:00:00",
+      "Date": "2026-12-04T00:00:00",
       "Times": [
         {
-          "From": "00:00",
-          "To": "05:00"
+          "From": "05:00",
+          "To": "09:30"
         },
         {
-          "From": "07:30",
-          "To": "15:30"
-        },
-        {
-          "From": "17:30",
-          "To": "24:00"
-        }
-      ]
-    },
-    {
-      "Date": "2026-12-03T00:00:00",
-      "Times": [
-        {
-          "From": "00:00",
-          "To": "01:30"
-        },
-        {
-          "From": "07:00",
-          "To": "13:00"
-        },
-        {
-          "From": "15:30",
-          "To": "23:00"
+          "From": "13:00",
+          "To": "20:00"
         }
       ]
     }
   ],
   "IsEmergencyShutdowns": false,
-  "ScheduleDateLastUpdate": "2026-12-02T21:46:00",
-  "ScheduleHashDateSet": "2026-12-02T22:01:20.1015902",
+  "ScheduleDateLastUpdate": "2026-12-03T22:45:00",
+  "ScheduleHashDateSet": "2026-12-04T08:01:12.9998738",
   "DateTimePowerOffLastMessage": "2026-12-03T15:30:00",
   "KvLimitAlertDate": "0001-01-01T00:00:00",
   "DateTimePowerOnLastMessage": "2026-11-30T20:30:00"
