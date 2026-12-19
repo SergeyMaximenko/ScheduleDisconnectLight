@@ -34,7 +34,7 @@
   "IsEmergencyShutdowns": false,
   "ScheduleDateLastUpdate": "2026-12-18T21:50:00",
   "ScheduleHashDateSet": "2026-12-18T22:00:52.063898",
-  "DateTimePowerOffLastMessage": "2026-12-19T10:00:00",
+  "DateTimePowerOffLastMessage": "2026-12-19T21:00:00",
   "KvLimitAlertDate": "0001-01-01T00:00:00",
   "DateTimePowerOnLastMessage": "2026-12-17T00:00:00"
 }
