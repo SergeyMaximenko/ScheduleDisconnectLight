@@ -277,7 +277,9 @@ namespace ScheduleDisconnectLight
                     var rnd = new Random();
                     string factJsonText = "";
                     int i = 0;
-                    for (i = 1; i <= 10; i++)
+                    string diagnostics = "";
+                    // Сайт віддає захист від ботів (403 Incapsula), повтори не допомагають: достатньо 3 спроб замість 10.
+                    for (i = 1; i <= 3; i++)
                     {
                         var respAsync = httpClient.GetAsync(url);
                         var respAwaiter = respAsync.GetAwaiter();
@@ -292,6 +294,7 @@ namespace ScheduleDisconnectLight
                         var html = htmlAwaiter.GetResult();
 
                         factJsonText = extractJsAssignmentObject(html, "DisconSchedule.fact");
+                        if (string.IsNullOrEmpty(factJsonText)) diagnostics = describeResponse(resp, html);
                         
                         if (!string.IsNullOrEmpty(factJsonText))
                         {
@@ -305,7 +308,7 @@ namespace ScheduleDisconnectLight
                     {
                         if (string.IsNullOrEmpty(factJsonText))
                         {
-                            new SenderTelegram() { SendType = SendType.OnlyTest }.Send("НЕ подключено с " + i + " попытки");
+                            new SenderTelegram() { SendType = SendType.OnlyTest }.Send("НЕ подключено с " + i + " попытки\n" + diagnostics);
                         }
                         else
                         {
@@ -369,6 +372,37 @@ namespace ScheduleDisconnectLight
                 Console.WriteLine("❌ ParseDTEK, ошибка: " + ex.Message);
                 Console.WriteLine("❌ Стек: " + ex.StackTrace);
                 return string.Empty;
+            }
+        }
+
+        /// <summary>
+        /// Коротка діагностика відповіді сайту, коли в ній немає 'DisconSchedule.fact': що саме прийшло замість даних
+        /// (код відповіді, розмір, заголовок сторінки, ознаки захисту від ботів, фрагмент навколо 'DisconSchedule').
+        /// </summary>
+        private static string describeResponse(HttpResponseMessage resp, string html)
+        {
+            try
+            {
+                html = html ?? "";
+                var title = Regex.Match(html, @"<title[^>]*>(.*?)</title>", RegexOptions.Singleline | RegexOptions.IgnoreCase);
+                var markers = new System.Collections.Generic.List<string>();
+                foreach (var m in new[] { "Incapsula", "Imperva", "incident", "captcha", "cloudflare", "Access Denied", "challenge", "DisconSchedule", "robot" })
+                    if (html.IndexOf(m, StringComparison.OrdinalIgnoreCase) >= 0) markers.Add(m);
+
+                var text = "HTTP " + (int)resp.StatusCode + ", " + html.Length + " байт";
+                if (resp.RequestMessage?.RequestUri != null) text += ", URL: " + resp.RequestMessage.RequestUri;
+                if (title.Success) text += "\nTitle: " + Regex.Replace(title.Groups[1].Value, @"\s+", " ").Trim();
+                text += "\nМаркери: " + (markers.Count == 0 ? "немає" : string.Join(", ", markers));
+
+                var idx = html.IndexOf("DisconSchedule", StringComparison.Ordinal);
+                var begin = idx >= 0 ? Math.Max(0, idx - 40) : 0;
+                var snippet = html.Substring(begin, Math.Min(300, html.Length - begin));
+                text += "\nФрагмент: " + Regex.Replace(snippet, @"\s+", " ").Trim();
+                return WebUtility.HtmlEncode(text);
+            }
+            catch (Exception ex)
+            {
+                return "Діагностика не вдалась: " + ex.Message;
             }
         }
 

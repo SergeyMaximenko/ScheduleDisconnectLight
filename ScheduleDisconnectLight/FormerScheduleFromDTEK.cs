@@ -15,17 +15,15 @@ namespace ScheduleDisconnectLight
     {
         public Schedule Get()
         {
-            //string url = "https://github.com/Baskerville42/outage-data-ua/blob/main/data/kyiv.json";
-            string url = "https://raw.githubusercontent.com/Baskerville42/outage-data-ua/main/data/kyiv.json";
+            // Репозиторій переїхав: Baskerville42/outage-data-ua -> uapowerguardkit/outage-data-ua (старе посилання дає 404).
+            string url = "https://raw.githubusercontent.com/uapowerguardkit/outage-data-ua/main/data/kyiv.json";
 
 
             string jsonDtekTmp = new FormerScheduleFromDTEK_Parser().Get();
 
             if (string.IsNullOrEmpty(jsonDtekTmp))
             {
-                new SenderTelegram() { SendType = SendType.OnlyTest }.Send("Ручний парсер сайту ДТЕК повернув пусте значення");
-
-
+                // Окреме повідомлення про порожній парсер прибрано: причину вже надсилає сам парсер, а далі беремо запасне джерело.
 
                 using (var httpClient = new HttpClient())
                 {
@@ -47,7 +45,7 @@ namespace ScheduleDisconnectLight
                         jsonDtekTmp = string.Empty;
                     }
                 }
-                Console.WriteLine("Текущий график взят із https://github.com/Baskerville42");
+                Console.WriteLine("Текущий график взят із https://github.com/uapowerguardkit/outage-data-ua");
             }
             else
             {
