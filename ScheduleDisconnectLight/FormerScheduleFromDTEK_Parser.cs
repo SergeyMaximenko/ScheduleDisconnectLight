@@ -308,10 +308,12 @@ namespace ScheduleDisconnectLight
                     {
                         if (string.IsNullOrEmpty(factJsonText))
                         {
-                            new SenderTelegram() { SendType = SendType.OnlyTest }.Send("НЕ подключено с " + i + " попытки\n" + diagnostics);
+                            // ПОКА ЦЯ ЧАСТИНА НЕ ПРАЦ,Є І ПОВІДОМЛЕННЯ ЙДУТЬ ЯК СПАМ
+                            //new SenderTelegram() { SendType = SendType.OnlyTest }.Send("НЕ подключено с " + i + " попытки\n" + diagnostics);
                         }
                         else
                         {
+
                             //new SenderTelegram() { SendOnlyTestGroup = true }.Send("Подключено с " + i + " попытки");
                         }
                     }
