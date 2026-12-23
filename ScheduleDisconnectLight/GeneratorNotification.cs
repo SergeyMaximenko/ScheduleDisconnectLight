@@ -453,7 +453,7 @@ namespace ScheduleDisconnectLight
             {
                 decimal balanceHoursOld = getHoursTehService();
 
-                if (statusGenTehService.TehService_Balance_Hours >= 50)
+                if (statusGenTehService.TehService_Balance_Hours >= 52)
                 {
                     Console.WriteLine("Баланс годин на ТО. В нормі і складає " + statusGenTehService.TehService_Balance_Hours + " Відправлений показник " + balanceHoursOld);
                     if (balanceHoursOld != 999)
