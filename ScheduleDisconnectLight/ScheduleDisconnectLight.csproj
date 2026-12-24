@@ -51,6 +51,7 @@
     <Compile Include="Service\PowerCalc.cs" />
     <Compile Include="Service\Parameters.cs" />
     <Compile Include="Service\SenderViber.cs" />
+    <Compile Include="Service\SvitloBotClient.cs" />
     <Compile Include="Service\WorkerSync.cs" />
     <Compile Include="ScheduleImageGenerator.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />

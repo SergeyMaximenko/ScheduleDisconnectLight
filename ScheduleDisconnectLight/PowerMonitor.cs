@@ -150,6 +150,7 @@ namespace ScheduleDisconnectLight
 
             // ---- 4. Запис в таблицю: один атомарний запит ----
             DeyeSheet.WriteAll(next, journal);
+            SvitloBotClient.Report(snap.Grid, gridChanged, now - stored.RequestAt);
             Console.WriteLine($"PowerMonitor: записано. Світло {stored.GridStatus}→{newGrid}, генератор {stored.GenStatus}→{newGen}, рядків у журнал: {journal.Count}");
 
             // Про зміну світла повідомимо на етапі 3 (після формування графіка)

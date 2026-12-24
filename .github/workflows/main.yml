@@ -71,6 +71,7 @@ jobs:
           INGEST_SECRET: ${{ secrets.INGEST_SECRET }}
           # Відправка у Viber через власне API черги (secrets: VIBER_API_URL, VIBER_API_TOKEN)
           VIBER_API_URL: ${{ secrets.VIBER_API_URL }}
+          SVITLOBOT_CHANNEL_KEY: ${{ secrets.SVITLOBOT_CHANNEL_KEY }}
           VIBER_API_TOKEN: ${{ secrets.VIBER_API_TOKEN }}
         run: |
           cd ScheduleDisconnectLight\bin\Debug

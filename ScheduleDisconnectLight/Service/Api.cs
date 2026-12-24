@@ -542,6 +542,7 @@ namespace Service
     public class KeyParam
     {
         public string BotToken { get; private set; }
+        public string SvitloBotChannelKey { get; private set; }
         //public string ZvonokKey { get; private set; }
 
 
@@ -560,6 +561,7 @@ namespace Service
             if (Api.IsGitHub())
             {
                 keyParam.BotToken = Environment.GetEnvironmentVariable("BOT_TOKEN");
+                keyParam.SvitloBotChannelKey = Environment.GetEnvironmentVariable("SVITLOBOT_CHANNEL_KEY");
                 //keyParam.ZvonokKey = Environment.GetEnvironmentVariable("ZVONOK_KEY");
 
                 if (string.IsNullOrWhiteSpace(keyParam.BotToken))
@@ -589,6 +591,7 @@ namespace Service
 
                 var json = new Json(File.ReadAllText(localPath));
                 keyParam.BotToken = json["BOT_TOKEN"].Value;
+                keyParam.SvitloBotChannelKey = json["SVITLOBOT_CHANNEL_KEY"].Value;
                 //keyParam.ZvonokKey = json["ZVONOK_KEY"].Value;
 
                 if (string.IsNullOrWhiteSpace(keyParam.BotToken))
