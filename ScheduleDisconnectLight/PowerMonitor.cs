@@ -27,6 +27,15 @@ namespace ScheduleDisconnectLight
         /// </summary>
         private const string InverterSn = "2602042290";
 
+        /// <summary>
+        /// Для СвітлоБота: тільки те, що інвертор показав у цьому запуску (1 - світло є, 0 - немає).
+        /// null, якщо Deye недоступний, дані застарілі або напруга "нестабільна": тоді статус не передаємо.
+        /// </summary>
+        public static int? BotGridStatus { get; private set; }
+
+        /// <summary>Київський час цього виміру.</summary>
+        public static DateTime? BotMeasuredAt { get; private set; }
+
 
 
         /// <summary>
@@ -78,6 +87,9 @@ namespace ScheduleDisconnectLight
                 DeyeSheet.WriteRequestTimeOnly(now);
                 return null;
             }
+
+            BotGridStatus = snap.Grid == VoltageState.On ? 1 : snap.Grid == VoltageState.Off ? 0 : (int?)null;
+            BotMeasuredAt = measured;
 
             // ---- 2. Нові статуси ----
             // "Невідомо" і "нестабільно" не змінюють статус: беремо попередній.
@@ -150,7 +162,6 @@ namespace ScheduleDisconnectLight
 
             // ---- 4. Запис в таблицю: один атомарний запит ----
             DeyeSheet.WriteAll(next, journal);
-            SvitloBotClient.Report(snap.Grid, gridChanged, now - stored.RequestAt);
             Console.WriteLine($"PowerMonitor: записано. Світло {stored.GridStatus}→{newGrid}, генератор {stored.GenStatus}→{newGen}, рядків у журнал: {journal.Count}");
 
             // Про зміну світла повідомимо на етапі 3 (після формування графіка)

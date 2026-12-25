@@ -311,7 +311,7 @@ namespace Service
         }
 
         /// <summary>Київський час -> мілісекунди Unix (UTC)</summary>
-        private static long? Ms(DateTime? kyivTime)
+        internal static long? Ms(DateTime? kyivTime)
         {
             if (!kyivTime.HasValue) return null;
             var kyiv = TimeZoneInfo.FindSystemTimeZoneById("FLE Standard Time");

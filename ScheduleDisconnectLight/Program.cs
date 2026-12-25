@@ -77,6 +77,10 @@ namespace ScheduleDisconnectLight
                 Console.WriteLine("❌ Стек помилки:" + ex.StackTrace);
             }
 
+            // СвітлоБот - одразу після Deye, щоб графік, Telegram і сайт не затримували і не зупиняли пінг.
+            // Якщо статусу немає, Worker повторить останній відомий. Помилки обробляє сам клієнт.
+            SvitloBotClient.Ping(PowerMonitor.BotGridStatus, PowerMonitor.BotMeasuredAt);
+
             Schedule schedule = null;
 
 

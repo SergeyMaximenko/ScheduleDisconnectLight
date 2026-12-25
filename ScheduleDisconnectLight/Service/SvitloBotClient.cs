@@ -1,6 +1,7 @@
 ﻿using Newtonsoft.Json.Linq;
 using System;
 using System.Net.Http;
+using System.Text;
 
 namespace Service
 {
@@ -9,128 +10,83 @@ namespace Service
         private static readonly HttpClient Client = new HttpClient(
             new HttpClientHandler { AllowAutoRedirect = false })
         {
-            Timeout = TimeSpan.FromSeconds(10)
+            // Worker може до 10 с чекати кінця хвилини і ще до 10 с відправляти пінг.
+            Timeout = TimeSpan.FromSeconds(30)
         };
 
-        internal static string SelectEndpoint(VoltageState grid, bool changed, TimeSpan? sincePreviousRun)
+        static SvitloBotClient()
         {
-            if (grid == VoltageState.Off && changed)
-                return "channelPingOff";
-
-            if (grid != VoltageState.On)
-                return null;
-
-            // Не дублюємо звичайний пінг при швидкому повторному запуску Actions.
-            if (!changed && sincePreviousRun >= TimeSpan.Zero && sincePreviousRun < TimeSpan.FromMinutes(1))
-                return null;
-
-            return "channelPing";
+            Client.DefaultRequestHeaders.UserAgent.ParseAdd("ScheduleDisconnectLight/1.0");
         }
 
-        internal static void Report(VoltageState grid, bool changed, TimeSpan? sincePreviousRun)
-        {
-            
-            if (!Api.IsGitHub())
-                return;
-            
+        private const string PingUrl = "https://c13-svitlobot.sergeymaximenko.workers.dev/api/svitlobot/ping";
 
-            var endpoint = SelectEndpoint(grid, changed, sincePreviousRun);
-            if (endpoint == null)
+        /// <summary>
+        /// Викликає Worker СвітлоБота. Зі статусом (щойно прочитаним із Deye) Worker запам'ятовує його;
+        /// без статусу повторює останній відомий. Так само (без статусу) щохвилини викликає cron-job.org.
+        /// </summary>
+        /// <param name="gridStatus">1 - світло є, 0 - немає, null - інвертор зараз цього не показав.</param>
+        /// <param name="measuredAt">Київський час виміру.</param>
+        internal static void Ping(int? gridStatus, DateTime? measuredAt)
+        {
+            if (!Api.IsGitHub())
                 return;
 
             try
             {
-                var key = KeyParam.Get().SvitloBotChannelKey;
-                if (string.IsNullOrWhiteSpace(key))
+                var secret = Environment.GetEnvironmentVariable("CRON_SECRET");
+                if (string.IsNullOrWhiteSpace(secret))
                 {
-                    Alert(endpoint, "Не задано SVITLOBOT_CHANNEL_KEY у GitHub Actions.");
+                    Alert("Не задано CRON_SECRET у GitHub Actions.");
                     return;
                 }
 
-                var url = "https://api.svitlobot.in.ua/" + endpoint
-                    + "?channel_key=" + Uri.EscapeDataString(key.Trim())
-                    + "&device=deye&model=Deye&app=1.0";
-
-                using (var response = Client.GetAsync(url).GetAwaiter().GetResult())
+                using (var request = new HttpRequestMessage(HttpMethod.Post, PingUrl))
                 {
-                    int code = (int)response.StatusCode;
-                    Console.WriteLine($"SvitloBot: {endpoint} HTTP {code}");
-                    var body = response.Content.ReadAsStringAsync().GetAwaiter().GetResult();
-                    var reason = FailureReason(code, body);
-                    if (reason != null)
-                        Alert(endpoint, $"HTTP {code}. {reason}");
+                    request.Headers.Add("X-Cron-Secret", secret.Trim());
+                    if (gridStatus.HasValue && measuredAt.HasValue)
+                    {
+                        var body = new JObject { ["gridStatus"] = gridStatus.Value, ["measuredAt"] = WorkerSync.Ms(measuredAt) };
+                        request.Content = new StringContent(body.ToString(Newtonsoft.Json.Formatting.None), Encoding.UTF8, "application/json");
+                    }
+                    using (var response = Client.SendAsync(request).GetAwaiter().GetResult())
+                    {
+                        int code = (int)response.StatusCode;
+                        var text = response.Content.ReadAsStringAsync().GetAwaiter().GetResult();
+                        JObject result;
+                        try { result = JObject.Parse(text); }
+                        catch (Newtonsoft.Json.JsonException)
+                        {
+                            Alert($"Worker HTTP {code}. Некоректна відповідь.");
+                            return;
+                        }
+                        var action = result.Value<string>("action");
+                        var upstream = result.Value<int?>("httpStatus");
+                        Console.WriteLine($"SvitloBot: Worker HTTP {code}, action={action}, API={upstream}");
+                        if (!response.IsSuccessStatusCode || result.Value<bool?>("ok") != true)
+                            Alert($"Worker HTTP {code}." + (upstream.HasValue ? $" СвітлоБот HTTP {upstream}." : ""));
+                        else if (action == "rate-limited" && result["previous"]?["ok"]?.Value<bool>() == false)
+                            Alert("Попередню спробу Worker не підтверджено. Очікуємо наступний пінг.");
+                    }
                 }
             }
             catch (OperationCanceledException)
             {
-                Alert(endpoint, "Час очікування відповіді вичерпано (10 с).");
+                Alert("Worker не відповів за 30 с.");
             }
             catch (Exception ex)
             {
-                // URL із ключем може потрапити в текст винятку або відповідь сервера.
-                Alert(endpoint, $"Запит не завершено ({ex.GetType().Name}).");
+                Alert($"Запит не завершено ({ex.GetType().Name}).");
             }
         }
 
-        internal static string FailureReason(int code, string body)
+        private static void Alert(string reason)
         {
-            switch (code)
-            {
-                case 400: return "Перевір ключ каналу та режим технічної перерви.";
-                case 401:
-                case 403: return "API відхилив доступ.";
-                case 429: return "Перевищено ліміт запитів.";
-            }
-            if (code >= 500) return "Помилка сервера СвітлоБота.";
-            if (code < 200 || code >= 300) return "API не підтвердив прийняття запиту.";
-
-            var text = (body ?? "").Trim();
-            if (text.StartsWith("{"))
-            {
-                try
-                {
-                    var result = JObject.Parse(text);
-                    var error = result["error"];
-                    if (IsFailure((string)result["ok"]) || IsFailure((string)result["success"])
-                        || IsFailure((string)result["status"])
-                        || (error != null && error.HasValues)
-                        || (error is JValue && !string.IsNullOrWhiteSpace(error.ToString())
-                            && error.ToString() != "0" && !error.ToString().Equals("false", StringComparison.OrdinalIgnoreCase)))
-                        return "API повідомив про помилку в JSON.";
-                }
-                catch (Exception ex) when (ex is Newtonsoft.Json.JsonException || ex is ArgumentException)
-                {
-                    return "Некоректна JSON-відповідь.";
-                }
-            }
-            else if (IsFailure(text) || text.StartsWith("error", StringComparison.OrdinalIgnoreCase)
-                || text.StartsWith("<", StringComparison.Ordinal)
-                || text.IndexOf("once request per minute", StringComparison.OrdinalIgnoreCase) >= 0)
-                return "API повернув помилку або неочікувану сторінку.";
-
-            // 202 означає, що запит уже прийнятий у чергу.
-            return null;
-        }
-
-        private static bool IsFailure(string value)
-        {
-            switch (value?.Trim().ToLowerInvariant())
-            {
-                case "0": case "false": case "failed": case "failure": case "error": case "not ok":
-                    return true;
-                default: return false;
-            }
-        }
-
-        private static void Alert(string endpoint, string reason)
-        {
-            Console.WriteLine($"SvitloBot: {endpoint} - {reason}");
+            Console.WriteLine($"SvitloBot: ping - {reason}");
             try
             {
-                string state = endpoint == "channelPingOff" ? "світло зникло" : "світло є";
                 new SenderTelegram { SendType = SendType.OnlyTest }.Send(
-                    $"⚠️ СвітлоБот не підтвердив отримання статусу\n" +
-                    $"Deye — {state} ({endpoint})\n" +
+                    $"⚠️ Не вдалося підтвердити пінг СвітлоБота\n" +
                     $"{Api.DateTimeUaCurrent:dd.MM.yyyy HH:mm} за Києвом\n{reason}");
             }
             catch (Exception ex)
