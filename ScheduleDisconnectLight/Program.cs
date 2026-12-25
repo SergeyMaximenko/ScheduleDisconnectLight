@@ -481,7 +481,7 @@ namespace ScheduleDisconnectLight
                 if (schedule.IsEmergencyShutdowns)
                 {
                     message.Append("\n");
-                    message.Append("⚠️ <b>Зверніть увагу:</b> наразі в Києві діють екстрені відключення, тому <b>графіки не діють</b>");
+                    message.Append(LightMessage.EmergencyWarning);
                 }
 
                 

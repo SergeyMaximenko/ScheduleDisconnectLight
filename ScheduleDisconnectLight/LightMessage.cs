@@ -33,6 +33,8 @@ namespace ScheduleDisconnectLight
     /// </summary>
     public static class LightMessage
     {
+        internal const string EmergencyWarning = "⚠️ Зверніть увагу, запроваджено екстрені відключення. Графіки не діють!";
+
         private class Interval
         {
             public DateTime Start;
@@ -142,7 +144,7 @@ namespace ScheduleDisconnectLight
 
             if (schedule.IsEmergencyShutdowns)
             {
-                result.Add("⚠️ Зверніть увагу, запроваджено екстрені відключення. Графіки не діють!");
+                result.Add(EmergencyWarning);
             }
 
             return result;
