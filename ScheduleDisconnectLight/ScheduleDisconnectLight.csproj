@@ -44,7 +44,6 @@
     <Compile Include="Service\Json.cs" />
     <Compile Include="FormerScheduleFromDTEK_Parser.cs" />
     <Compile Include="LightMessage.cs" />
-    <Compile Include="PlanForecast.cs" />
     <Compile Include="PowerMonitor.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Service\DeyeClient.cs" />

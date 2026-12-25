@@ -35,8 +35,7 @@ namespace ScheduleDisconnectLight
     {
         internal const string EmergencyWarning = "⚠️ Зверніть увагу, запроваджено екстрені відключення. Графіки не діють!";
 
-        // Інтервали й поріг спільні з PlanForecast (прогноз для сайту).
-        internal class Interval
+        private class Interval
         {
             public DateTime Start;
             public DateTime End;
@@ -47,7 +46,7 @@ namespace ScheduleDisconnectLight
         /// вважаємо це відключенням "раніше розкладу" (і пишемо, на скільки). Якщо раніше за цю межу, відключення позапланове.
         /// Межа потрібна, щоб вранішнє позапланове відключення не вважалось "раніше" вечірнього за графіком.
         /// </summary>
-        internal static readonly TimeSpan EarlyWindow = TimeSpan.FromMinutes(30);
+        private static readonly TimeSpan EarlyWindow = TimeSpan.FromMinutes(30);
 
         /// <summary>
         /// Сформувати текст. schedule може бути null (графік не вдалося отримати) - тоді рядків про розклад не буде.
@@ -155,7 +154,7 @@ namespace ScheduleDisconnectLight
         /// Усі відключення за графіком (сьогодні й завтра) як безперервні періоди з датою й часом.
         /// Відключення, що переходить через північ (17:00 - 00:00 і 00:00 - 03:30), об'єднується в один період 17:00 - 03:30.
         /// </summary>
-        internal static List<Interval> GetIntervals(Schedule schedule)
+        private static List<Interval> GetIntervals(Schedule schedule)
         {
             var list = new List<Interval>();
             var days = new[] { schedule.ScheduleCurrentDay, schedule.ScheduleNextDay };

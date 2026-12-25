@@ -13,23 +13,6 @@ namespace ScheduleDisconnectLight
     /// </summary>
     public class FormerScheduleFromYasno
     {
-        /// <summary>
-        /// Чи діють сьогодні екстрені відключення: true / false - Yasno відповів; null - відповіді немає
-        /// (сайт недоступний, дані незрозумілі, незнайомий статус). Помилку лише пишемо в лог.
-        /// </summary>
-        public static bool? ReadEmergency()
-        {
-            try
-            {
-                return new FormerScheduleFromYasno().Get()?.EmergencyAnswer;
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine("FormerScheduleFromYasno: ознаку екстрених відключень не отримано: " + ex.Message);
-                return null;
-            }
-        }
-
         public Schedule Get()
         {
             string url = "https://app.yasno.ua/api/blackout-service/public/shutdowns/regions/25/dsos/902/planned-outages";
@@ -134,15 +117,6 @@ namespace ScheduleDisconnectLight
                     {
                         schedule.IsEmergencyShutdowns = true;
                     }
-                }
-
-                // Відповідь щодо екстрених є лише тоді, коли запис стосується сьогодні і статус знайомий.
-                // WaitingForSchedule не підтверджує, що екстрених немає, тому не враховується.
-                var status = jsonYasno[itemDate]["status"].Value;
-                if ((status == "EmergencyShutdowns" || status == "ScheduleApplies" || status == "NoOutages")
-                    && getDateUa(jsonYasno[itemDate]["date"].GetValue<DateTimeOffset>()).Date == Api.DateUaCurrent)
-                {
-                    schedule.EmergencyAnswer = schedule.EmergencyAnswer == true || status == "EmergencyShutdowns";
                 }
             }
             return schedule;
