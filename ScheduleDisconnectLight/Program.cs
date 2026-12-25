@@ -38,6 +38,7 @@ namespace ScheduleDisconnectLight
             // Не вдалося прочитати: нічого не робимо, завершуємо запуск (наступний запуск спробує ще раз).
             try
             {
+                Console.WriteLine($"[{TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, kyiv):HH:mm:ss.fff}] Завантаження Parameters");
                 Parameters.Load();
             }
             catch (Exception ex)
@@ -66,7 +67,7 @@ namespace ScheduleDisconnectLight
             LightEvent lightEvent = null;
             try
             {
-                Console.WriteLine("✅ Запуск PowerMonitor");
+                Console.WriteLine($"[{TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, kyiv):HH:mm:ss.fff}] Запуск PowerMonitor");
                 lightEvent = PowerMonitor.Run();
             }
             catch (Exception ex)
@@ -79,6 +80,7 @@ namespace ScheduleDisconnectLight
 
             // СвітлоБот - одразу після Deye, щоб графік, Telegram і сайт не затримували і не зупиняли пінг.
             // Якщо статусу немає, Worker повторить останній відомий. Помилки обробляє сам клієнт.
+            Console.WriteLine($"[{TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, kyiv):HH:mm:ss.fff}] Виклик СвітлоБота");
             SvitloBotClient.Ping(PowerMonitor.BotGridStatus, PowerMonitor.BotMeasuredAt);
 
             Schedule schedule = null;
@@ -91,7 +93,7 @@ namespace ScheduleDisconnectLight
 
             try
             {
-                Console.WriteLine("✅ Запуск scheduleFormer");
+                Console.WriteLine($"[{TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, kyiv):HH:mm:ss.fff}] Запуск scheduleFormer");
                 schedule = scheduleFormer();
             }
             catch (Exception ex)
@@ -112,7 +114,7 @@ namespace ScheduleDisconnectLight
             {
                 if (lightEvent != null)
                 {
-                    Console.WriteLine("✅ Відправка повідомлення про світло");
+                    Console.WriteLine($"[{TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, kyiv):HH:mm:ss.fff}] Відправка повідомлення про світло");
                 }
                 PowerMonitor.SendLightMessage(lightEvent, schedule);
             }
@@ -128,7 +130,7 @@ namespace ScheduleDisconnectLight
             //--------------------------------
             try
             {
-                Console.WriteLine("✅ Запуск GeneratorNotification");
+                Console.WriteLine($"[{TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, kyiv):HH:mm:ss.fff}] Запуск GeneratorNotification");
                 new GeneratorNotification(schedule).Form();
             }
             catch (Exception ex)
@@ -146,7 +148,7 @@ namespace ScheduleDisconnectLight
             // Помилки лише в лог: збій Worker не має впливати на решту роботи.
             try
             {
-                Console.WriteLine("✅ Запуск WorkerSync");
+                Console.WriteLine($"[{TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, kyiv):HH:mm:ss.fff}] Запуск WorkerSync");
                 WorkerSync.Run();
             }
             catch (Exception ex)
@@ -154,6 +156,8 @@ namespace ScheduleDisconnectLight
                 Console.WriteLine("❌ Помилка в WorkerSync:" + ex.Message);
                 if (ex.Message.Contains("KV_LIMIT")) NotifyKvLimit();
             }
+
+            Console.WriteLine($"[{TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, kyiv):HH:mm:ss.fff}] Завершення програми");
 
 
 
