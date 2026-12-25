@@ -225,7 +225,7 @@ namespace ScheduleDisconnectLight
             {
 
                 // ССейчас стоит защита на антибот
-                return "";
+                //return "";
 
                 // иногда на net48 полезно явно включить TLS 1.2
                 ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
