@@ -261,7 +261,7 @@ namespace ScheduleDisconnectLight
 
                 if (!_schedule.ScheduleNextDay.IsEmpty())
                 {
-                    messageBalanceGen.Append("\n");
+                    messageSchedule.Append("\n");
 
                     messageSchedule.Append(
                         $"🗓️ <b>{_schedule.ScheduleNextDay.GetCaptionDate()}</b>\n" +
