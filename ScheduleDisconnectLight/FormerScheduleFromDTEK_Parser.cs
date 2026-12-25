@@ -216,16 +216,16 @@ namespace ScheduleDisconnectLight
         public string Get()
         {
 
-          //return "";
+           
 
+            // ССейчас стоит защита на антибот
+            return "";
 
             var url = "https://www.dtek-kem.com.ua/ua/shutdowns";
 
             try
             {
 
-                // ССейчас стоит защита на антибот
-                //return "";
 
                 // иногда на net48 полезно явно включить TLS 1.2
                 ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
