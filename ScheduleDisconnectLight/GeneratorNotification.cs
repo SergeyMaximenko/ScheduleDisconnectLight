@@ -261,7 +261,7 @@ namespace ScheduleDisconnectLight
 
                 if (!_schedule.ScheduleNextDay.IsEmpty())
                 {
-                    messageSchedule.Append("\n");
+                
 
                     messageSchedule.Append(
                         $"🗓️ <b>{_schedule.ScheduleNextDay.GetCaptionDate()}</b>\n" +
@@ -270,7 +270,7 @@ namespace ScheduleDisconnectLight
 
                 if (_schedule.IsEmergencyShutdowns)
                 {
-                    messageSchedule.Append("\n");
+           
                     messageSchedule.Append(LightMessage.EmergencyWarning + "\n");
                 }
 
