@@ -84,13 +84,6 @@ namespace ScheduleDisconnectLight
                 return result;
             }
 
-            // Екстрені відключення: графіки не діють
-            if (schedule.IsEmergencyShutdowns)
-            {
-                result.Add("⚠️ діють екстрені відключення, графіки не діють");
-                return result;
-            }
-
             var intervals = GetIntervals(schedule);
             var at = ev.At;
 
@@ -145,6 +138,11 @@ namespace ScheduleDisconnectLight
                         }
                     }
                 }
+            }
+
+            if (schedule.IsEmergencyShutdowns)
+            {
+                result.Add("⚠️ Зверніть увагу, запроваджено екстрені відключення. Графіки не діють!");
             }
 
             return result;
