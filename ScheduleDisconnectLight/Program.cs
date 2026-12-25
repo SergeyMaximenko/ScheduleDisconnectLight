@@ -149,7 +149,8 @@ namespace ScheduleDisconnectLight
             try
             {
                 Console.WriteLine($"[{TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, kyiv):HH:mm:ss.fff}] Запуск WorkerSync");
-                WorkerSync.Run();
+                // Графік і ознака екстрених - для прогнозу на сайті (schedule == null - графік сформувати не вдалося)
+                WorkerSync.Run(schedule, schedule?.IsEmergencyShutdowns ?? SavedEmergency());
             }
             catch (Exception ex)
             {
@@ -161,6 +162,22 @@ namespace ScheduleDisconnectLight
 
 
 
+        }
+
+        /// <summary>Остання відома ознака екстрених відключень з appState (коли графік цього разу не сформовано)</summary>
+        private static bool SavedEmergency()
+        {
+            try
+            {
+                var repoRoot = Path.GetFullPath(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, @"..\..\.."));
+                var stateFile = Path.Combine(repoRoot, Api.IsGitHub() ? "appState.json" : "appState-local.json");
+                return AppState.LoadState(stateFile).IsEmergencyShutdowns;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("❌ Не вдалося прочитати appState: " + ex.Message);
+                return false;
+            }
         }
 
         /// <summary>
@@ -240,13 +257,31 @@ namespace ScheduleDisconnectLight
             }
 
 
-            schedule = IsSourceYasno
-            ? new FormerScheduleFromYasno().Get()
-            : new FormerScheduleFromDTEK().Get();
+            // Помилка отримання графіка (наприклад, пошкоджені дані) не зупиняє крок: беремо збережений графік,
+            // тож працюють і екстрені відключення, і нагадування, і прогноз для сайту.
+            var sourceFailed = false;
+            try
+            {
+                schedule = IsSourceYasno
+                    ? new FormerScheduleFromYasno().Get()
+                    : new FormerScheduleFromDTEK().Get();
+            }
+            catch (Exception ex)
+            {
+                schedule = null;
+                sourceFailed = true;
+                Console.WriteLine("❌ Помилка отримання графіка: " + ex);
+            }
+
+            // Відповідь щодо екстрених беремо до того, як графік може бути замінений збереженим
+            bool? emergencyAnswer = IsSourceYasno ? schedule?.EmergencyAnswer : FormerScheduleFromYasno.ReadEmergency();
 
             if (schedule == null)
             {
-                new SenderTelegram() { SendType = SendType.OnlyTest }.Send("❌ Графік на сайті ДТЕК пустий. Schedule  = null");
+                // Текст помилки в Telegram не вставляємо: символи на кшталт "<" ламають HTML-розмітку, і відправка впаде
+                new SenderTelegram() { SendType = SendType.OnlyTest }.Send(sourceFailed
+                    ? "❌ Помилка отримання графіка, взято збережений. Деталі в лозі запуску."
+                    : "❌ Графік на сайті ДТЕК пустий. Schedule  = null");
                 Console.WriteLine("❌ Не найден не один график на ДТЕК. ");
                 schedule = Schedule.FormScheduleByState(state);
             }
@@ -259,9 +294,8 @@ namespace ScheduleDisconnectLight
 
             schedule.FillServiceProp();
 
-
-
-
+            // Yasno не відповів - лишається попереднє значення (без хибного «скасовано»)
+            schedule.IsEmergencyShutdowns = emergencyAnswer ?? state.IsEmergencyShutdowns;
 
 
             //--------------------------------
@@ -712,6 +746,11 @@ namespace ScheduleDisconnectLight
     public class Schedule
     {
         public bool IsEmergencyShutdowns;
+
+        /// <summary>
+        /// Відповідь Yasno щодо екстрених відключень на сьогодні; null - відповіді немає (лише для графіка з Yasno)
+        /// </summary>
+        public bool? EmergencyAnswer;
 
         /// <summary>
         /// Дата последнего обновления

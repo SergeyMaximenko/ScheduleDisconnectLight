@@ -37,7 +37,7 @@ namespace Service
         private static readonly DateTime SheetsEpoch = new DateTime(1899, 12, 30);
         private static readonly DateTime UnixEpoch = new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc);
 
-        public static void Run()
+        public static void Run(Schedule schedule, bool isEmergency)
         {
             // Тестовий режим (локальний запуск, не GitHub): тестові дані на сайт не передаємо.
             // Свідомо перевірити передачу локально можна: "WORKER_SYNC_FORCE": true у appsettings.Local.json
@@ -65,7 +65,7 @@ namespace Service
             var body = new JObject
             {
                 ["schemaVersion"] = SchemaVersion,
-                ["snapshot"] = BuildSnapshot(stored, GeneratorNotification.LastIndicatorsHtml, GeneratorNotification.LastIndicatorsAt, ReadFuelPercent(), ReadFuelRemaining()),
+                ["snapshot"] = BuildSnapshot(stored, GeneratorNotification.LastIndicatorsHtml, GeneratorNotification.LastIndicatorsAt, ReadFuelPercent(), ReadFuelRemaining(), BuildForecast(schedule, stored, isEmergency)),
                 ["journalHash"] = journalHash,
                 ["refuelsHash"] = refuelsHash
             };
@@ -198,7 +198,7 @@ namespace Service
         /// Усе йде одним JSON, а Worker зберігає його одним ключем KV (один запис на запуск).
         /// indicatorsHtml = null, якщо показники цього разу не сформовано (Worker тоді лишає попередні).
         /// </summary>
-        private static JObject BuildSnapshot(DeyeStored s, string indicatorsHtml, DateTime? indicatorsAt, int? fuelPercent, string fuelRemaining)
+        private static JObject BuildSnapshot(DeyeStored s, string indicatorsHtml, DateTime? indicatorsAt, int? fuelPercent, string fuelRemaining, PlanForecast plan)
         {
             string mode = null;
             if (s.BatteryMode.HasValue)
@@ -217,8 +217,26 @@ namespace Service
                 ["fuelPercent"] = fuelPercent,
                 ["fuelRemaining"] = fuelRemaining,
                 ["indicatorsHtml"] = indicatorsHtml,
-                ["indicatorsAt"] = indicatorsHtml == null ? null : Ms(indicatorsAt)
+                ["indicatorsAt"] = indicatorsHtml == null ? null : Ms(indicatorsAt),
+                // Прогноз планових відключень: null на Worker стирає попереднє значення
+                ["planState"] = plan.State,
+                ["plannedPowerOn"] = Ms(plan.PowerOn), ["plannedPowerOff"] = Ms(plan.PowerOff), ["plannedPowerOffEnd"] = Ms(plan.PowerOffEnd),
+                ["isEmergencyShutdowns"] = plan.IsEmergency
             };
+        }
+
+        /// <summary>Прогноз для сайту. Збій розрахунку не повинен зупиняти передачу решти даних.</summary>
+        private static PlanForecast BuildForecast(Schedule schedule, DeyeStored s, bool isEmergency)
+        {
+            try
+            {
+                return PlanForecast.Build(schedule, s.GridStatus, s.GridDate, isEmergency, Api.DateTimeUaCurrent);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("WorkerSync: не вдалося порахувати прогноз відключень: " + ex.Message);
+                return new PlanForecast { IsEmergency = isEmergency };
+            }
         }
 
         // ------------------------------------------------------------------------------------

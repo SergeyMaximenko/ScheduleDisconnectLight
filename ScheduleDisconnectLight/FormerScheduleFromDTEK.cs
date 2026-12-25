@@ -67,13 +67,8 @@ namespace ScheduleDisconnectLight
 
 
 
-            var scheduleFromYasno = new FormerScheduleFromYasno().Get();
-            if (scheduleFromYasno!=null)
-            {
-               schedule.IsEmergencyShutdowns = scheduleFromYasno.IsEmergencyShutdowns;
-            }
-            
-
+            // Ознаку екстрених відключень ставить Program.scheduleFormer: Yasno питається окремо,
+            // щоб відповідь не губилась, коли ДТЕК не віддав графік або замість нього береться збережений.
 
 
             // Идем по датам 
