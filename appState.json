@@ -21,7 +21,11 @@
       "Date": "2026-12-28T00:00:00",
       "Times": [
         {
-          "From": "06:00",
+          "From": "00:00",
+          "To": "00:30"
+        },
+        {
+          "From": "04:00",
           "To": "12:00"
         },
         {
@@ -32,8 +36,8 @@
     }
   ],
   "IsEmergencyShutdowns": false,
-  "ScheduleDateLastUpdate": "2026-12-27T22:17:00",
-  "ScheduleHashDateSet": "2026-12-27T22:32:22.1964539",
+  "ScheduleDateLastUpdate": "2026-12-27T23:28:00",
+  "ScheduleHashDateSet": "2026-12-27T23:40:41.6386923",
   "DateTimePowerOffLastMessage": "2026-12-27T17:30:00",
   "KvLimitAlertDate": "0001-01-01T00:00:00",
   "DateTimePowerOnLastMessage": "2026-12-17T00:00:00"
