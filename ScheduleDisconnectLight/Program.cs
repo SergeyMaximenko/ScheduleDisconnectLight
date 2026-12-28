@@ -277,11 +277,11 @@ namespace ScheduleDisconnectLight
 
                 if (schedule.IsEmergencyShutdowns)
                 {
-                    
+
                     // Відправка керується параметром TG_EMERGENCY із закладки Parameters
-                    if (Parameters.IsOn(Parameters.TgEmergency))
+                    if (Parameters.IsOn(Parameters.TgEmergency) || true)
                     {
-                        new SenderTelegram().Send(
+                        new SenderTelegram() { SendType = SendType.OnlyTest}.Send(
                             "🚨 Дані від Yasno: У Києві екстрені відключення, графіки не діють");
                     }
                     Console.WriteLine("Отправлено сообщение: Аварийные отключения!");
@@ -291,9 +291,9 @@ namespace ScheduleDisconnectLight
                 }
                 else
                 {
-                    if (Parameters.IsOn(Parameters.TgEmergency))
+                    if (Parameters.IsOn(Parameters.TgEmergency) || true)
                     {
-                        new SenderTelegram().Send(
+                        new SenderTelegram() { SendType = SendType.OnlyTest }.Send(
                             "✅ Дані від Yasno: Екстрені відключення скасовано, повертаємось до графіків");
                     }
                     Console.WriteLine("Отправлено сообщение: Аварийные отключения скасовані!");
