@@ -282,7 +282,8 @@ namespace ScheduleDisconnectLight
             bool legend = !emergency && days.Where((d, i) => previous != null && i < previous.Length && previous[i] != null &&
                 d.Times != null && d.Times.Count > 0 && previous[i].Times != null &&
                 (Subtract(ToRanges(d), ToRanges(previous[i])).Count > 0 || Subtract(ToRanges(previous[i]), ToRanges(d)).Count > 0)).Any();
-            using (var bitmap = new Bitmap(1080, days.Count * DayHeight + 16 + (legend ? 92 : 0)))
+            // The bottom keeps an empty line and a divider, so the picture does not merge with the message text under it.
+            using (var bitmap = new Bitmap(1080, days.Count * DayHeight + (legend ? 144 : 20)))
             using (var g = Graphics.FromImage(bitmap))
             using (var stream = new MemoryStream())
             {
@@ -377,6 +378,8 @@ namespace ScheduleDisconnectLight
                     }
                 }
                 if (legend) Legend(g, days.Count * DayHeight + 12, bitmap.Width, today.Date < NewBadgeEnds);
+                using (var divider = new Pen(ColorTranslator.FromHtml("#CBD5E1"), 3))
+                    g.DrawLine(divider, 16, bitmap.Height - 12, bitmap.Width - 16, bitmap.Height - 12);
                 bitmap.Save(stream, ImageFormat.Png);
                 return stream.ToArray();
             }
