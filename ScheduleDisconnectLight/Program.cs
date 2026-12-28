@@ -282,7 +282,7 @@ namespace ScheduleDisconnectLight
                     if (Parameters.IsOn(Parameters.TgEmergency))
                     {
                         new SenderTelegram().Send(
-                            "🚨 ЯСНО: У Києві екстрені відключення, графіки не діють");
+                            "🚨 Дані від Yasno: У Києві екстрені відключення, графіки не діють");
                     }
                     Console.WriteLine("Отправлено сообщение: Аварийные отключения!");
                     // Сохраняем статус 
@@ -294,7 +294,7 @@ namespace ScheduleDisconnectLight
                     if (Parameters.IsOn(Parameters.TgEmergency))
                     {
                         new SenderTelegram().Send(
-                            "✅ ЯСНО: Екстрені відключення скасовано, повертаємось до графіків");
+                            "✅ Дані від Yasno: Екстрені відключення скасовано, повертаємось до графіків");
                     }
                     Console.WriteLine("Отправлено сообщение: Аварийные отключения скасовані!");
 
