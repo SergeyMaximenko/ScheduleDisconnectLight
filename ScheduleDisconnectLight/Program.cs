@@ -501,7 +501,9 @@ namespace ScheduleDisconnectLight
                     new SenderTelegram
                     {
                         AddLinkDashBoard = true,
-                        Photo = ScheduleImageGenerator.Generate(scheduleHashNew, Api.DateUaCurrent, schedule.IsEmergencyShutdowns && false, new[] { statusCurrent, statusNext })
+                        Photo = ScheduleImageGenerator.Generate(scheduleHashNew, Api.DateUaCurrent, schedule.IsEmergencyShutdowns && false, new[] { statusCurrent, statusNext },
+                            // Попередній надісланий графік: на картинці зміни обводяться рамкою
+                            new[] { stateCurrentDay.IsDefine ? stateCurrentDay.ScheduleOneDay : null, stateNextDay.IsDefine ? stateNextDay.ScheduleOneDay : null })
                     }.Send(message.ToString());
                 }
                 Console.WriteLine("Сообщение об изменении графика отправлено");
