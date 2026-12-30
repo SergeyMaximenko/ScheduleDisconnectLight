@@ -250,7 +250,14 @@ namespace ScheduleDisconnectLight
                 Console.WriteLine("❌ Не найден не один график на ДТЕК. ");
                 schedule = Schedule.FormScheduleByState(state);
             }
-            if (schedule.DateLastUpdate < state.ScheduleDateLastUpdate)
+            // Джерело інколи не віддає час оновлення графіка: тоді за часом не перевіряємо і не зберігаємо його.
+            // Новий це графік чи ні, далі визначає порівняння самих проміжків відключень.
+            bool noUpdateTime = schedule.DateLastUpdate == DateTime.MinValue;
+            if (noUpdateTime)
+            {
+                Console.WriteLine("У джерелі немає часу оновлення графіка");
+            }
+            if (!noUpdateTime && schedule.DateLastUpdate < state.ScheduleDateLastUpdate)
             {
                 Console.WriteLine("❌ Дата в графике меньше, чем дата в статусе. График взят из статуса");
                 schedule = Schedule.FormScheduleByState(state);
@@ -481,7 +488,10 @@ namespace ScheduleDisconnectLight
                
 
                 
-                message.Append($"<i>P.S. Оновлено на {(IsSourceYasno ? "Yasno" : "DTEK")} " + Api.DateTimeToStr(schedule.DateLastUpdate) + "</i>\n");
+                if (!noUpdateTime)
+                {
+                    message.Append($"<i>P.S. Оновлено на {(IsSourceYasno ? "Yasno" : "DTEK")} " + Api.DateTimeToStr(schedule.DateLastUpdate) + "</i>\n");
+                }
 
 
 
@@ -512,7 +522,10 @@ namespace ScheduleDisconnectLight
 
                 // Сохраняем статус 
                 state.ScheduleHashDateSet = Api.DateTimeUaCurrent;
-                state.ScheduleDateLastUpdate = schedule.DateLastUpdate;
+                if (!noUpdateTime)
+                {
+                    state.ScheduleDateLastUpdate = schedule.DateLastUpdate;
+                }
                 state.SchedulesHash = scheduleHashNew;
 
                 AppState.SaveState(stateFile, state);
