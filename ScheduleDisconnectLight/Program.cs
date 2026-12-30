@@ -491,6 +491,7 @@ namespace ScheduleDisconnectLight
                 if (!noUpdateTime)
                 {
                     message.Append($"<i>P.S. Оновлено на {(IsSourceYasno ? "Yasno" : "DTEK")} " + Api.DateTimeToStr(schedule.DateLastUpdate) + "</i>\n");
+                    message.Append("\n");
                 }
 
 
@@ -498,7 +499,6 @@ namespace ScheduleDisconnectLight
 
                 if (schedule.IsEmergencyShutdowns)
                 {
-                    message.Append("\n");
                     message.Append(LightMessage.EmergencyWarning);
                 }
 
@@ -514,7 +514,7 @@ namespace ScheduleDisconnectLight
                         Photo = ScheduleImageGenerator.Generate(scheduleHashNew, Api.DateUaCurrent, schedule.IsEmergencyShutdowns && false, new[] { statusCurrent, statusNext },
                             // Попередній надісланий графік: на картинці зміни обводяться рамкою
                             new[] { stateCurrentDay.IsDefine ? stateCurrentDay.ScheduleOneDay : null, stateNextDay.IsDefine ? stateNextDay.ScheduleOneDay : null })
-                    }.Send(message.ToString());
+                    }.Send(message.ToString().TrimEnd()); // без порожніх рядків у кінці: перед посиланням на дашборд буде один відступ
                 }
                 Console.WriteLine("Сообщение об изменении графика отправлено");
    
