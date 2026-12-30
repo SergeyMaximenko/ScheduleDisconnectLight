@@ -122,7 +122,11 @@ namespace Service
         /// </summary>
         public DeyeReading GetLatest(string deviceSn)
         {
-            var body = new JObject { ["deviceList"] = new JArray(deviceSn) };
+            var body = new JObject
+            {
+                ["deviceList"] = new JArray(deviceSn),
+                ["deviceType"] = "INVERTER"
+            };
             var response = Post("device/latest", body, true);
 
             var list = response["deviceDataList"] as JArray;
