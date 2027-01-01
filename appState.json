@@ -15,25 +15,12 @@
     },
     {
       "Date": "2027-01-02T00:00:00",
-      "Times": [
-        {
-          "From": "00:30",
-          "To": "04:00"
-        },
-        {
-          "From": "11:30",
-          "To": "16:00"
-        },
-        {
-          "From": "22:00",
-          "To": "24:00"
-        }
-      ]
+      "Times": []
     }
   ],
   "IsEmergencyShutdowns": false,
   "ScheduleDateLastUpdate": "2026-12-29T00:10:00",
-  "ScheduleHashDateSet": "2027-01-01T20:56:24.0612334",
+  "ScheduleHashDateSet": "2027-01-01T21:00:52.2093129",
   "DateTimePowerOffLastMessage": "2027-01-01T13:30:00",
   "KvLimitAlertDate": "0001-01-01T00:00:00",
   "DateTimePowerOnLastMessage": "2027-01-01T08:30:00"
