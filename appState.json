@@ -18,7 +18,7 @@
       ]
     }
   ],
-  "IsEmergencyShutdowns": true,
+  "IsEmergencyShutdowns": false,
   "ScheduleDateLastUpdate": "2026-12-29T00:10:00",
   "ScheduleHashDateSet": "2027-01-02T14:48:27.5502626",
   "DateTimePowerOffLastMessage": "2027-01-02T00:30:00",
