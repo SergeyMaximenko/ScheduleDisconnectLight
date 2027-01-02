@@ -66,6 +66,7 @@ namespace ScheduleDisconnectLight
                     if (dateSchedule == Api.DateUaCurrent)
                     {
                         scheduleDayType = ScheduleDayType.CurrentDay;
+                        schedule.IsEmergencyShutdownsCurrent = false;
                     }
                     else if (dateSchedule == Api.DateUaNext)
                     {
@@ -115,7 +116,7 @@ namespace ScheduleDisconnectLight
                     var scheduleDate = getDateUa(jsonYasno[itemDate]["date"].GetValue<DateTimeOffset>()).Date;
                     if (scheduleDate == Api.DateUaCurrent)
                     {
-                        schedule.IsEmergencyShutdowns = true;
+                        schedule.IsEmergencyShutdownsCurrent = true;
                     }
                 }
             }

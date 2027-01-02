@@ -35,6 +35,9 @@ namespace Service
         public const string TgToDone = "TG_TO_DONE";
         /// <summary>Повідомлення про екстрені відключення</summary>
         public const string TgEmergency = "TG_EMERGENCY";
+
+        /// <summary>Затримка в хвилинах для введення і скасування екстрених відключень. За значення 0 статус підтверджується під час наступного запуску, якщо зміна збереглася.</summary>
+        public const string TgEmergencyDelayMin = "TG_EMERGENCY_DELAY_MIN";
         /// <summary>Повідомлення про зміну графіка відключень</summary>
         public const string TgScheduleChange = "TG_SCHEDULE_CHANGE";
 

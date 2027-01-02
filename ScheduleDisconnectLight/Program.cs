@@ -243,6 +243,7 @@ namespace ScheduleDisconnectLight
             schedule = IsSourceYasno
             ? new FormerScheduleFromYasno().Get()
             : new FormerScheduleFromDTEK().Get();
+            var isEmergencyShutdownsCurrent = schedule?.IsEmergencyShutdownsCurrent;
 
             if (schedule == null)
             {
@@ -263,6 +264,36 @@ namespace ScheduleDisconnectLight
                 schedule = Schedule.FormScheduleByState(state);
             }
 
+
+            // Поки зміна YASNO не підтверджена, залишаємо попередній статус.
+            schedule.IsEmergencyShutdowns = state.IsEmergencyShutdowns;
+            var delay = Parameters.GetInt(Parameters.TgEmergencyDelayMin);
+            
+            if (isEmergencyShutdownsCurrent.HasValue && isEmergencyShutdownsCurrent.Value != state.IsEmergencyShutdowns && delay >= 0)
+            {
+                // Якщо час першого виявлення зміни вже зафіксовано
+                if (state.EmergencyShutdownsFirstTimeChange.HasValue)
+                {
+                    // Якщо минув встановлений час очікування
+                    if ((Api.DateTimeUaCurrent - state.EmergencyShutdownsFirstTimeChange.Value).TotalMinutes >= delay.Value)
+                    {
+                        schedule.IsEmergencyShutdowns = isEmergencyShutdownsCurrent.Value;
+                        state.EmergencyShutdownsFirstTimeChange = null;
+                    }
+                }
+                else
+                {
+                    state.EmergencyShutdownsFirstTimeChange = Api.DateTimeUaCurrent;
+                }
+
+
+
+
+            }
+            else if (state.EmergencyShutdownsFirstTimeChange.HasValue)
+            {
+                state.EmergencyShutdownsFirstTimeChange = null;
+            }
 
             schedule.FillServiceProp();
 
@@ -286,27 +317,25 @@ namespace ScheduleDisconnectLight
                 {
 
                     // Відправка керується параметром TG_EMERGENCY із закладки Parameters
-                    if (Parameters.IsOn(Parameters.TgEmergency) || true)
+                    if (Parameters.IsOn(Parameters.TgEmergency))
                     {
-                        new SenderTelegram() { SendType = SendType.OnlyTest}.Send(
+                        new SenderTelegram() .Send(
                             "🚨 Дані від Yasno: У Києві екстрені відключення, графіки не діють");
                     }
                     Console.WriteLine("Отправлено сообщение: Аварийные отключения!");
                     // Сохраняем статус 
                     state.IsEmergencyShutdowns = true;
-                    AppState.SaveState(stateFile, state);
                 }
                 else
                 {
-                    if (Parameters.IsOn(Parameters.TgEmergency) || true)
+                    if (Parameters.IsOn(Parameters.TgEmergency) )
                     {
-                        new SenderTelegram() { SendType = SendType.OnlyTest }.Send(
+                        new SenderTelegram().Send(
                             "✅ Дані від Yasno: Екстрені відключення скасовано, повертаємось до графіків");
                     }
                     Console.WriteLine("Отправлено сообщение: Аварийные отключения скасовані!");
 
                     state.IsEmergencyShutdowns = false;
-                    AppState.SaveState(stateFile, state);
                 }
             }
             else
@@ -317,6 +346,8 @@ namespace ScheduleDisconnectLight
                 }
 
             }
+
+            AppState.SaveState(stateFile, state);
 
             if (IsSourceYasno && schedule.IsEmergencyShutdowns)
             {
@@ -726,6 +757,10 @@ namespace ScheduleDisconnectLight
     /// </summary>
     public class Schedule
     {
+        /// <summary>Статус від YASNO до перевірки затримки. null означає, що статус за сьогодні невідомий.</summary>
+        internal bool? IsEmergencyShutdownsCurrent;
+
+        /// <summary>Підтверджений статус екстрених відключень, який використовують усі повідомлення.</summary>
         public bool IsEmergencyShutdowns;
 
         /// <summary>
@@ -1111,6 +1146,12 @@ namespace ScheduleDisconnectLight
         /// </summary>
         [JsonProperty("IsEmergencyShutdowns")]
         public bool IsEmergencyShutdowns { get; set; }
+
+        /// <summary>
+        /// Київський час, коли YASNO вперше повідомив про зміну поточного режиму.
+        /// Від цього моменту рахуємо затримку. null означає, що зміна не очікує підтвердження.
+        /// </summary>
+        public DateTime? EmergencyShutdownsFirstTimeChange { get; set; }
 
 
         /// <summary>
